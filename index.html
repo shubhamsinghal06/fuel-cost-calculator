@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2d">
+  <meta name="description" content="A simple, free fuel cost calculator. Estimate fuel required, trip cost and cost per kilometre.">
+  <title>Fuel Cost Calculator</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121e30;--panel2:#18273b;--text:#edf4ff;--muted:#9aabc1;--line:#2a3b52;--accent:#8be0c0;--accent2:#b5f1dc;--danger:#ffb4a9}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#1a3444 0,transparent 42%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    .wrap{width:min(100% - 32px,760px);margin:0 auto;padding:48px 0 36px}
+    header{margin-bottom:28px}
+    .eyebrow{color:var(--accent);font-size:.76rem;font-weight:750;letter-spacing:.14em;text-transform:uppercase}
+    h1{font-size:clamp(2rem,7vw,3.2rem);line-height:1.08;letter-spacing:-.045em;margin:10px 0}
+    .intro{color:var(--muted);margin:0;max-width:560px}
+    .card{background:linear-gradient(145deg,rgba(24,39,59,.98),rgba(17,29,46,.98));border:1px solid var(--line);border-radius:24px;padding:clamp(20px,5vw,32px);box-shadow:0 22px 70px #0005}
+    .fuel-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:24px}
+    button{font:inherit;cursor:pointer}
+    .fuel-tab{border:1px solid var(--line);border-radius:12px;background:#0d1828;color:var(--muted);padding:11px 8px;font-weight:700}
+    .fuel-tab[aria-pressed=true]{background:#203d3c;border-color:#6ac8a7;color:var(--accent2)}
+    .fields{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .field{min-width:0}
+    label{display:block;font-size:.88rem;color:#d7e3f2;font-weight:650;margin-bottom:8px}
+    .input-wrap{display:flex;align-items:center;background:#0c1727;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+    .input-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px #8be0c01c}
+    input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:inherit;padding:13px 14px}
+    .unit{padding:0 13px;color:var(--muted);font-size:.85rem;white-space:nowrap}
+    .hint{color:var(--muted);font-size:.76rem;margin:6px 0 0}
+    .results{margin-top:26px;padding:22px;border-radius:18px;background:linear-gradient(120deg,#1b403e,#193348);border:1px solid #37665d}
+    .result-label{color:#b8d9d0;font-size:.85rem;font-weight:650}
+    .total{font-size:clamp(2.5rem,10vw,4rem);font-weight:800;letter-spacing:-.055em;line-height:1.15;margin:5px 0 18px;color:#d5ffed;overflow-wrap:anywhere}
+    .result-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .metric{border-top:1px solid #ffffff25;padding-top:12px}
+    .metric strong{display:block;font-size:1.25rem}
+    .metric span{color:#b8d9d0;font-size:.8rem}
+    .actions{display:flex;gap:10px;margin-top:18px}
+    .primary,.secondary{border-radius:12px;padding:12px 18px;font-weight:750}
+    .primary{background:var(--accent);color:#10251f;border:1px solid var(--accent);flex:1}
+    .primary:hover{background:var(--accent2)}
+    .secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
+    .formula{margin:22px 2px 0;color:var(--muted);font-size:.86rem}
+    .formula code{color:#d7f8eb;background:#172d35;padding:3px 6px;border-radius:6px}
+    .error{min-height:1.2em;color:var(--danger);font-size:.82rem;margin:10px 2px 0}
+    footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:24px}
+    @media(max-width:520px){.wrap{padding-top:32px}.fields{grid-template-columns:1fr;gap:15px}.card{border-radius:19px}.actions{flex-direction:column}.secondary{width:100%}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="eyebrow">Simple trip planning</div>
+      <h1>Fuel Cost Calculator</h1>
+      <p class="intro">Know how much fuel your journey needs and what it may cost. Enter your distance, vehicle mileage and today's fuel price.</p>
+    </header>
+    <section class="card" aria-label="Fuel cost calculator">
+      <div class="fuel-tabs" role="group" aria-label="Fuel type">
+        <button class="fuel-tab" type="button" data-fuel="petrol" aria-pressed="true">Petrol</button>
+        <button class="fuel-tab" type="button" data-fuel="diesel" aria-pressed="false">Diesel</button>
+        <button class="fuel-tab" type="button" data-fuel="cng" aria-pressed="false">CNG</button>
+      </div>
+      <div class="fields">
+        <div class="field">
+          <label for="distance">Trip distance</label>
+          <div class="input-wrap"><input id="distance" type="number" min="0" step="any" inputmode="decimal" value="300" placeholder="e.g. 300"><span class="unit">km</span></div>
+          <p class="hint">Total one-way or round-trip distance</p>
+        </div>
+        <div class="field">
+          <label for="mileage" id="mileage-label">Vehicle mileage</label>
+          <div class="input-wrap"><input id="mileage" type="number" min="0" step="any" inputmode="decimal" value="15" placeholder="e.g. 15"><span class="unit" id="mileage-unit">km/L</span></div>
+          <p class="hint">Your vehicle's average efficiency</p>
+        </div>
+        <div class="field">
+          <label for="price" id="price-label">Fuel price</label>
+          <div class="input-wrap"><span class="unit">₹</span><input id="price" type="number" min="0" step="any" inputmode="decimal" value="100" placeholder="e.g. 100"><span class="unit" id="price-unit">/L</span></div>
+          <p class="hint">Enter the price at your local station</p>
+        </div>
+      </div>
+      <div class="results" aria-live="polite">
+        <div class="result-label">Estimated total trip cost</div>
+        <div class="total" id="total-cost">₹2,000.00</div>
+        <div class="result-grid">
+          <div class="metric"><strong id="fuel-needed">20.00 L</strong><span>Fuel required</span></div>
+          <div class="metric"><strong id="cost-per-km">₹6.67</strong><span>Cost per kilometre</span></div>
+        </div>
+      </div>
+      <p class="error" id="error" role="status"></p>
+      <div class="actions">
+        <button class="primary" id="calculate" type="button">Calculate cost</button>
+        <button class="secondary" id="reset" type="button">Reset values</button>
+      </div>
+      <p class="formula">Formula: <code>Distance ÷ Mileage × Fuel price</code></p>
+    </section>
+    <footer>Estimates are based on the values you enter. Actual mileage and fuel use may vary.</footer>
+  </main>
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const fields = { distance: $("distance"), mileage: $("mileage"), price: $("price") };
+      let fuel = "petrol";
+      const config = {
+        petrol: { mileageUnit: "km/L", priceUnit: "/L", fuelUnit: "L", price: 100, mileage: 15 },
+        diesel: { mileageUnit: "km/L", priceUnit: "/L", fuelUnit: "L", price: 90, mileage: 18 },
+        cng: { mileageUnit: "km/kg", priceUnit: "/kg", fuelUnit: "kg", price: 80, mileage: 25 }
+      };
+      const money = (n) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(n);
+      const number = (n) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(n);
+      function selectFuel(next) {
+        fuel = next;
+        document.querySelectorAll(".fuel-tab").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.fuel === fuel)));
+        const c = config[fuel];
+        $("mileage-unit").textContent = c.mileageUnit;
+        $("price-unit").textContent = c.priceUnit;
+        fields.mileage.value = c.mileage;
+        fields.price.value = c.price;
+        calculate();
+      }
+      function calculate() {
+        const distance = Number(fields.distance.value);
+        const mileage = Number(fields.mileage.value);
+        const price = Number(fields.price.value);
+        const error = $("error");
+        if (![distance, mileage, price].every(Number.isFinite) || distance <= 0 || mileage <= 0 || price < 0 || fields.distance.value === "" || fields.mileage.value === "" || fields.price.value === "") {
+          error.textContent = "Enter a distance and mileage greater than zero, and a valid fuel price.";
+          $("total-cost").textContent = "—";
+          $("fuel-needed").textContent = "—";
+          $("cost-per-km").textContent = "—";
+          return;
+        }
+        error.textContent = "";
+        const required = distance / mileage;
+        $("total-cost").textContent = money(required * price);
+        $("fuel-needed").textContent = number(required) + " " + config[fuel].fuelUnit;
+        $("cost-per-km").textContent = money((required * price) / distance);
+      }
+      document.querySelectorAll(".fuel-tab").forEach((button) => button.addEventListener("click", () => selectFuel(button.dataset.fuel)));
+      Object.values(fields).forEach((input) => input.addEventListener("input", calculate));
+      $("calculate").addEventListener("click", calculate);
+      $("reset").addEventListener("click", () => {
+        fields.distance.value = 300;
+        selectFuel("petrol");
+      });
+      calculate();
+    })();
+  </script>
+</body>
+</html>
