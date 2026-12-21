@@ -4,8 +4,8 @@ A lightweight, responsive fuel cost calculator built with plain HTML, CSS and Ja
 
 ## Features
 
-- Calculate estimated fuel required, total trip cost and cost per kilometre.
-- Supports petrol, diesel and CNG with the correct units (L or kg).
+- One simple, generic calculator for any fuel type.
+- Calculates fuel required, total trip cost and cost per kilometre.
 - Updates results as you edit the inputs.
 - Mobile-friendly layout and Indian Rupee formatting.
 - Reset to sample values.
@@ -14,7 +14,9 @@ A lightweight, responsive fuel cost calculator built with plain HTML, CSS and Ja
 
 1. Download or clone this repository.
 2. Open `index.html` in any modern browser.
-3. Enter your trip distance, vehicle mileage and local fuel price.
+3. Enter the trip distance, vehicle efficiency and fuel price.
+
+Use consistent units: if vehicle efficiency is entered as kilometres per litre, enter the price per litre. For another fuel unit, enter kilometres per unit and the price per that same unit.
 
 ## Publish with GitHub Pages
 
@@ -27,12 +29,12 @@ A lightweight, responsive fuel cost calculator built with plain HTML, CSS and Ja
 ## Calculation
 
 ```
-Fuel required = Trip distance ÷ Vehicle mileage
+Fuel required = Trip distance ÷ Vehicle efficiency
 Trip cost     = Fuel required × Fuel price
 Cost per km   = Trip cost ÷ Trip distance
 ```
 
-For petrol and diesel, mileage is entered in km/L and price in ₹/L. For CNG, mileage is entered in km/kg and price in ₹/kg.
+The mileage and price must use matching fuel units (for example, km/L with ₹/L).
 
 ## Notes
 
