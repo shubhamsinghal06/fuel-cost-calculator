@@ -16,10 +16,7 @@
     h1{font-size:clamp(2rem,7vw,3.2rem);line-height:1.08;letter-spacing:-.045em;margin:10px 0}
     .intro{color:var(--muted);margin:0;max-width:560px}
     .card{background:linear-gradient(145deg,rgba(24,39,59,.98),rgba(17,29,46,.98));border:1px solid var(--line);border-radius:24px;padding:clamp(20px,5vw,32px);box-shadow:0 22px 70px #0005}
-    .fuel-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:24px}
     button{font:inherit;cursor:pointer}
-    .fuel-tab{border:1px solid var(--line);border-radius:12px;background:#0d1828;color:var(--muted);padding:11px 8px;font-weight:700}
-    .fuel-tab[aria-pressed=true]{background:#203d3c;border-color:#6ac8a7;color:var(--accent2)}
     .fields{display:grid;grid-template-columns:1fr 1fr;gap:18px}
     .field{min-width:0}
     label{display:block;font-size:.88rem;color:#d7e3f2;font-weight:650;margin-bottom:8px}
@@ -52,14 +49,9 @@
     <header>
       <div class="eyebrow">Simple trip planning</div>
       <h1>Fuel Cost Calculator</h1>
-      <p class="intro">Know how much fuel your journey needs and what it may cost. Enter your distance, vehicle mileage and today's fuel price.</p>
+      <p class="intro">Know how much fuel your journey needs and what it may cost. Enter your distance, vehicle mileage and fuel price. Use the same fuel unit for mileage and price.</p>
     </header>
     <section class="card" aria-label="Fuel cost calculator">
-      <div class="fuel-tabs" role="group" aria-label="Fuel type">
-        <button class="fuel-tab" type="button" data-fuel="petrol" aria-pressed="true">Petrol</button>
-        <button class="fuel-tab" type="button" data-fuel="diesel" aria-pressed="false">Diesel</button>
-        <button class="fuel-tab" type="button" data-fuel="cng" aria-pressed="false">CNG</button>
-      </div>
       <div class="fields">
         <div class="field">
           <label for="distance">Trip distance</label>
@@ -67,13 +59,13 @@
           <p class="hint">Total one-way or round-trip distance</p>
         </div>
         <div class="field">
-          <label for="mileage" id="mileage-label">Vehicle mileage</label>
-          <div class="input-wrap"><input id="mileage" type="number" min="0" step="any" inputmode="decimal" value="15" placeholder="e.g. 15"><span class="unit" id="mileage-unit">km/L</span></div>
+          <label for="mileage" id="mileage-label">Fuel efficiency</label>
+          <div class="input-wrap"><input id="mileage" type="number" min="0" step="any" inputmode="decimal" value="15" placeholder="e.g. 15"><span class="unit" id="mileage-unit">km/unit</span></div>
           <p class="hint">Your vehicle's average efficiency</p>
         </div>
         <div class="field">
           <label for="price" id="price-label">Fuel price</label>
-          <div class="input-wrap"><span class="unit">₹</span><input id="price" type="number" min="0" step="any" inputmode="decimal" value="100" placeholder="e.g. 100"><span class="unit" id="price-unit">/L</span></div>
+          <div class="input-wrap"><span class="unit">₹</span><input id="price" type="number" min="0" step="any" inputmode="decimal" value="100" placeholder="e.g. 100"><span class="unit" id="price-unit">/unit</span></div>
           <p class="hint">Enter the price at your local station</p>
         </div>
       </div>
@@ -81,7 +73,7 @@
         <div class="result-label">Estimated total trip cost</div>
         <div class="total" id="total-cost">₹2,000.00</div>
         <div class="result-grid">
-          <div class="metric"><strong id="fuel-needed">20.00 L</strong><span>Fuel required</span></div>
+          <div class="metric"><strong id="fuel-needed">20.00 units</strong><span>Fuel required</span></div>
           <div class="metric"><strong id="cost-per-km">₹6.67</strong><span>Cost per kilometre</span></div>
         </div>
       </div>
@@ -98,24 +90,9 @@
     (() => {
       const $ = (id) => document.getElementById(id);
       const fields = { distance: $("distance"), mileage: $("mileage"), price: $("price") };
-      let fuel = "petrol";
-      const config = {
-        petrol: { mileageUnit: "km/L", priceUnit: "/L", fuelUnit: "L", price: 100, mileage: 15 },
-        diesel: { mileageUnit: "km/L", priceUnit: "/L", fuelUnit: "L", price: 90, mileage: 18 },
-        cng: { mileageUnit: "km/kg", priceUnit: "/kg", fuelUnit: "kg", price: 80, mileage: 25 }
-      };
+      const fuelUnit = "units";
       const money = (n) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(n);
       const number = (n) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(n);
-      function selectFuel(next) {
-        fuel = next;
-        document.querySelectorAll(".fuel-tab").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.fuel === fuel)));
-        const c = config[fuel];
-        $("mileage-unit").textContent = c.mileageUnit;
-        $("price-unit").textContent = c.priceUnit;
-        fields.mileage.value = c.mileage;
-        fields.price.value = c.price;
-        calculate();
-      }
       function calculate() {
         const distance = Number(fields.distance.value);
         const mileage = Number(fields.mileage.value);
@@ -131,15 +108,16 @@
         error.textContent = "";
         const required = distance / mileage;
         $("total-cost").textContent = money(required * price);
-        $("fuel-needed").textContent = number(required) + " " + config[fuel].fuelUnit;
+        $("fuel-needed").textContent = number(required) + " " + fuelUnit;
         $("cost-per-km").textContent = money((required * price) / distance);
       }
-      document.querySelectorAll(".fuel-tab").forEach((button) => button.addEventListener("click", () => selectFuel(button.dataset.fuel)));
       Object.values(fields).forEach((input) => input.addEventListener("input", calculate));
       $("calculate").addEventListener("click", calculate);
       $("reset").addEventListener("click", () => {
         fields.distance.value = 300;
-        selectFuel("petrol");
+        fields.mileage.value = 15;
+        fields.price.value = 100;
+        calculate();
       });
       calculate();
     })();
